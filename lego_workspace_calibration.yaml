@@ -1,0 +1,195 @@
+version: 1
+updated_at: '2026-07-16T06:15:48.428922+00:00'
+factory_offsets:
+  x_offset: -0.03089
+  y_offset: 0.01023
+motion:
+  pitch_deg: 60.0
+  hover_z_m: 0.07
+  align_z_m: 0.055
+  open_angle_deg: 60
+safety:
+  pixel_rect:
+  - 140
+  - 100
+  - 520
+  - 255
+  arm_x_m:
+  - 0.15
+  - 0.23
+  arm_y_m:
+  - -0.055
+  - 0.065
+calibration_points:
+- pixel:
+  - 347.0
+  - 387.0
+  arm_xy_m:
+  - 0.215
+  - 0.048
+  recorded_at: '2026-07-11T09:57:31.946299+00:00'
+- pixel:
+  - 383.0
+  - 93.0
+  arm_xy_m:
+  - 0.215
+  - -0.032
+  recorded_at: '2026-07-11T09:59:32.550147+00:00'
+- pixel:
+  - 500.0
+  - 408.0
+  arm_xy_m:
+  - 0.1805
+  - 0.048
+  recorded_at: '2026-07-11T10:00:13.550957+00:00'
+- pixel:
+  - 479.0
+  - 59.0
+  arm_xy_m:
+  - 0.1805
+  - -0.032
+  recorded_at: '2026-07-11T10:00:40.822211+00:00'
+- pixel:
+  - 444.0
+  - 230.0
+  arm_xy_m:
+  - 0.1975
+  - 0.008
+  recorded_at: '2026-07-11T10:01:02.756391+00:00'
+- pixel:
+  - 362.0
+  - 38.0
+  arm_xy_m:
+  - 0.22
+  - -0.045
+  recorded_at: '2026-07-16T05:48:14.190892+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: mid_top
+- pixel:
+  - 344.0
+  - 444.0
+  arm_xy_m:
+  - 0.22
+  - 0.06
+  recorded_at: '2026-07-16T05:48:49.880042+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: mid_bottom
+- pixel:
+  - 276.0
+  - 76.0
+  arm_xy_m:
+  - 0.255
+  - -0.045
+  recorded_at: '2026-07-16T05:49:06.781799+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: far_top
+- pixel:
+  - 314.0
+  - 425.0
+  arm_xy_m:
+  - 0.245
+  - 0.06
+  recorded_at: '2026-07-16T05:49:19.591673+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: far_bottom
+- pixel:
+  - 582.0
+  - 180.0
+  arm_xy_m:
+  - 0.16
+  - -0.015
+  recorded_at: '2026-07-16T05:49:31.992857+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: near_top
+- pixel:
+  - 546.0
+  - 408.0
+  arm_xy_m:
+  - 0.17
+  - 0.045
+  recorded_at: '2026-07-16T05:49:42.495741+00:00'
+  calibration_stage: wide_boundary_v1
+  target_id: near_bottom
+- pixel:
+  - 235.0
+  - 53.0
+  arm_xy_m:
+  - 0.27
+  - -0.05
+  recorded_at: '2026-07-16T06:15:00.333778+00:00'
+  calibration_stage: front_boundary_v1
+  target_id: front_top
+- pixel:
+  - 222.0
+  - 146.0
+  arm_xy_m:
+  - 0.274
+  - -0.025
+  recorded_at: '2026-07-16T06:15:13.236100+00:00'
+  calibration_stage: front_boundary_v1
+  target_id: front_upper
+- pixel:
+  - 220.0
+  - 213.0
+  arm_xy_m:
+  - 0.276
+  - 0.0
+  recorded_at: '2026-07-16T06:15:23.540435+00:00'
+  calibration_stage: front_boundary_v1
+  target_id: front_center
+- pixel:
+  - 211.0
+  - 297.0
+  arm_xy_m:
+  - 0.274
+  - 0.025
+  recorded_at: '2026-07-16T06:15:36.043365+00:00'
+  calibration_stage: front_boundary_v1
+  target_id: front_lower
+- pixel:
+  - 227.0
+  - 389.0
+  arm_xy_m:
+  - 0.27
+  - 0.05
+  recorded_at: '2026-07-16T06:15:48.428281+00:00'
+  calibration_stage: front_boundary_v1
+  target_id: front_bottom
+homography_pixel_to_arm_xy:
+- - -0.0001844472841563019
+  - 3.424581674306421e-05
+  - 0.4164994082223896
+- - 1.2341170417720459e-05
+  - 0.0004361291535850629
+  - -0.09724004614445747
+- - 0.001614055764540878
+  - 0.0001905778592148069
+  - 1.0
+calibrated_polygon_pixels:
+- - 582.0
+  - 180.0
+- - 546.0
+  - 408.0
+- - 344.0
+  - 444.0
+- - 227.0
+  - 389.0
+- - 211.0
+  - 297.0
+- - 222.0
+  - 146.0
+- - 235.0
+  - 53.0
+- - 362.0
+  - 38.0
+- - 479.0
+  - 59.0
+fit:
+  method: piecewise_affine_delaunay
+  point_count: 16
+  control_point_mean_error_mm: 0.0
+  control_point_max_error_mm: 0.0
+  global_bilinear_mean_error_mm: 5.384
+  global_bilinear_max_error_mm: 13.138
+  hull_area_px2: 123363.0
+validation_points: []

@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=LEGO Auto Pick
+Comment=Start the DOFBOT camera, kinematics, and LEGO pick program
+Exec=/home/yahboom/.local/bin/start-lego-auto-pick
+Terminal=false
+Hidden=false
+NoDisplay=false
+X-GNOME-Autostart-enabled=true
+OnlyShowIn=GNOME;Unity;
+X-GNOME-Autostart-Delay=0
+StartupNotify=false

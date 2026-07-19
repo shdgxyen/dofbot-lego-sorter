@@ -1,0 +1,142 @@
+#!/usr/bin/env bash
+
+set -u
+umask 077
+
+readonly HOME_DIR="/home/yahboom"
+readonly STATE_DIR="${HOME_DIR}/.local/state/lego-auto-pick"
+readonly MAIN_LOG="${STATE_DIR}/launcher.log"
+readonly ROS_LOG="${STATE_DIR}/ros-launch.log"
+readonly APP_SCRIPT="${1:-${HOME_DIR}/lego_auto_pick.py}"
+readonly STARTUP_DELAY_SECONDS=8
+readonly DEVICE_WARNING_SECONDS=90
+readonly DEVICE_REMINDER_SECONDS=120
+readonly ROS_WAIT_SECONDS=60
+
+mkdir -p "${STATE_DIR}"
+touch "${MAIN_LOG}" "${ROS_LOG}"
+exec >>"${MAIN_LOG}" 2>&1
+
+printf '\n[%s] LEGO startup requested\n' "$(date --iso-8601=seconds)"
+
+exec 9>"${STATE_DIR}/instance.lock"
+if ! flock -n 9; then
+    echo "Another LEGO startup instance is already running; exiting."
+    exit 0
+fi
+
+ros_launch_pid=""
+
+notify_failure() {
+    local message="$1"
+    echo "ERROR: ${message}"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send --urgency=critical "LEGO 抓取程序启动失败" "${message}" || true
+    fi
+}
+
+notify_waiting() {
+    local message="$1"
+    echo "WAITING: ${message}"
+    if command -v notify-send >/dev/null 2>&1; then
+        notify-send --urgency=normal "LEGO 抓取程序等待硬件" "${message}" || true
+    fi
+}
+
+cleanup() {
+    local status=$?
+    trap - EXIT INT TERM
+
+    if [[ -n "${ros_launch_pid}" ]] && kill -0 "${ros_launch_pid}" 2>/dev/null; then
+        echo "Stopping ROS launch process group ${ros_launch_pid}."
+        kill -TERM -- "-${ros_launch_pid}" 2>/dev/null || true
+        sleep 2
+        kill -KILL -- "-${ros_launch_pid}" 2>/dev/null || true
+    fi
+
+    echo "[$(date --iso-8601=seconds)] LEGO startup exited with status ${status}."
+    exit "${status}"
+}
+trap cleanup EXIT INT TERM
+
+sleep "${STARTUP_DELAY_SECONDS}"
+
+next_device_notice=$((SECONDS + DEVICE_WARNING_SECONDS))
+last_device_state=""
+while true; do
+    if [[ -r /dev/video0 && -r /dev/ttyUSB0 && -w /dev/ttyUSB0 ]]; then
+        break
+    fi
+
+    device_state="camera=$([[ -r /dev/video0 ]] && echo ready || echo missing), arm=$([[ -r /dev/ttyUSB0 && -w /dev/ttyUSB0 ]] && echo ready || echo missing)"
+    if [[ "${device_state}" != "${last_device_state}" ]]; then
+        echo "Waiting for USB devices: ${device_state}."
+        last_device_state="${device_state}"
+    fi
+
+    if (( SECONDS >= next_device_notice )); then
+        if [[ ! -r /dev/video0 ]]; then
+            notify_waiting "未检测到 /dev/video0。请在 VMware 中将 USB Camera 连接到虚拟机；连接后程序会自动继续。"
+        elif [[ ! -r /dev/ttyUSB0 || ! -w /dev/ttyUSB0 ]]; then
+            notify_waiting "无法读写 /dev/ttyUSB0。请将机械臂 USB 连接到虚拟机并确认电源；连接后程序会自动继续。"
+        fi
+        next_device_notice=$((SECONDS + DEVICE_REMINDER_SECONDS))
+    fi
+    sleep 2
+done
+
+echo "USB devices are ready: /dev/video0 and /dev/ttyUSB0."
+
+if [[ ! -f "${APP_SCRIPT}" ]]; then
+    notify_failure "找不到 ${APP_SCRIPT}。"
+    exit 12
+fi
+
+set +u
+source /opt/ros/humble/setup.bash
+source "${HOME_DIR}/dofbot_ws/install/setup.bash"
+set -u
+
+topic_ready() {
+    ros2 topic info /image_raw 2>/dev/null | grep -Eq 'Publisher count: [1-9][0-9]*'
+}
+
+service_ready() {
+    ros2 service type /dofbot_kinemarics 2>/dev/null \
+        | grep -qx 'dofbot_interface/srv/Kinemarics'
+}
+
+if topic_ready && service_ready; then
+    echo "Using camera and kinematics nodes that are already running."
+else
+    : >"${ROS_LOG}"
+    echo "Starting camera and kinematics nodes."
+    setsid ros2 launch dofbot_info camera_arm_kin.launch.py \
+        >>"${ROS_LOG}" 2>&1 &
+    ros_launch_pid=$!
+
+    deadline=$((SECONDS + ROS_WAIT_SECONDS))
+    while (( SECONDS < deadline )); do
+        if ! kill -0 "${ros_launch_pid}" 2>/dev/null; then
+            notify_failure "ROS 启动进程提前退出，请查看 ${ROS_LOG}。"
+            exit 20
+        fi
+        if topic_ready && service_ready; then
+            break
+        fi
+        sleep 1
+    done
+
+    if ! topic_ready; then
+        notify_failure "等待 /image_raw 图像超时，请查看 ${ROS_LOG}。"
+        exit 21
+    fi
+    if ! service_ready; then
+        notify_failure "等待 /dofbot_kinemarics 服务超时，请查看 ${ROS_LOG}。"
+        exit 22
+    fi
+fi
+
+echo "Camera and kinematics are ready; starting ${APP_SCRIPT}."
+export PYTHONUNBUFFERED=1
+python3 "${APP_SCRIPT}"
